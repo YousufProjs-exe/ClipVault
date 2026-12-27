@@ -36,6 +36,28 @@ body {
     margin-top: 32px;
 }
 
+.clip-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid #292929;
+}
+
+.clip-item {
+    margin: 0;
+    color: #ccc;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.clip-item button {
+    flex-shrink: 0;
+    padding: 7px 12px;
+}
+
 .section-header {
     display: flex;
     justify-content: space-between;
