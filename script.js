@@ -1,6 +1,14 @@
+
 const history = document.getElementById("clipboardHistory");
-const clearButton = document.getElementById("clearHistory");
-let clips = JSON.parse(localStorage.getItem("clips")) || [];
+const clearButton = document.getElementById("clear");
+
+let clips = [];
+
+try {
+    clips = JSON.parse(localStorage.getItem("clips")) || [];
+} catch {
+    clips = [];
+}
 
 function saveClips() {
     localStorage.setItem("clips", JSON.stringify(clips));
@@ -8,24 +16,27 @@ function saveClips() {
 
 function renderHistory() {
     history.innerHTML = "";
+
     if (clips.length === 0) {
         history.innerHTML = `
             <div class="empty">
                 <p>No Clipboard History yet..</p>
-                <p1>copied items will appear here.</p1>
-            </div>`;
+                <p>Copied items will appear here.</p>
+            </div>
+        `;
         return;
     }
 
-    clips.forEach((clip, index) => {
+    clips.forEach((clip) => {
         const item = document.createElement("div");
         item.className = "clip-item";
 
         const content = document.createElement("p");
-        content.textContent = "clip";
+        content.textContent = clip;
 
         const copy = document.createElement("button");
-        copy.textContent = "copy";
+        copy.textContent = "Copy";
+
         copy.addEventListener("click", async () => {
             await navigator.clipboard.writeText(clip);
         });
@@ -39,17 +50,16 @@ clearButton.addEventListener("click", () => {
     clips = [];
     saveClips();
     renderHistory();
-})
+});
 
 document.addEventListener("copy", () => {
-    const selectedText = window.getSelection().toString().trim();
+    const selectedText = window.getSelection().toString();
 
-    if (!selectedText || clips.includes(selectedText)) return;
+    if (!selectedText.trim() || clips.includes(selectedText)) return;
 
     clips.unshift(selectedText);
     clips = clips.slice(0, 100);
 
-    // clips = [];
     saveClips();
     renderHistory();
 });
