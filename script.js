@@ -16,7 +16,7 @@ function renderHistory() {
             </div>`;
         return;
     }
-    
+
     clips.forEach((clip, index) => {
         const item = document.createElement("div");
         item.className = "clip-item";
@@ -40,5 +40,18 @@ clearButton.addEventListener("click", () => {
     saveClips();
     renderHistory();
 })
+
+document.addEventListener("copy", () => {
+    const selectedText = window.getSelection().toString().trim();
+
+    if (!selectedText || clips.includes(selectedText)) return;
+
+    clips.unshift(selectedText);
+    clips = clips.slice(0, 100);
+
+    // clips = [];
+    saveClips();
+    renderHistory();
+});
 
 renderHistory();
