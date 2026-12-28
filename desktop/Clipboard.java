@@ -32,12 +32,16 @@ public class Clipboard {
 
         lastText = current;
         synchronized (history) {
+            history.remove(current);
             history.add(0, current);
+
             if (history.size() > MAX_HISTORY) {
                 history.remove(history.size() - 1);
             }
+
             System.out.println("Copied: " + current);
         }
+        
         Main.refreshHistory();
     }
 
@@ -61,5 +65,6 @@ public class Clipboard {
         }
 
         lastText = "";
+        Main.refreshHistory();
     }
 }
