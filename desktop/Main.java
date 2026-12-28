@@ -190,7 +190,19 @@ public class Main {
 
                     JPanel entry = new JPanel(new BorderLayout(12, 0));
                     entry.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
-                    entry.add(text, BorderLayout.CENTER);
+
+                    JPanel content = new JPanel(new BorderLayout(0, 5));
+                    JLabel time = new JLabel(Clipboard.timestamp.containsKey(item) ? 
+                        new java.text.SimpleDateFormat("dd MM, hh:mm a").format(new java.util.Date(Clipboard.timestamp.get(item))) : "Time unavailable"); 
+
+                    time.setForeground(Color.GRAY);
+                    time.setFont(new Font("SansSerif",  Font.PLAIN, 11));
+
+                    content.add(text, BorderLayout.CENTER);
+                    content.add(time, BorderLayout.SOUTH);
+                    
+                    entry.add(content, BorderLayout.CENTER);
+                    // entry.add(text, BorderLayout.CENTER);
                     entry.add(actions, BorderLayout.EAST);
 
                     history.add(entry);
