@@ -5,6 +5,7 @@ import java.awt.datatransfer.Transferable;
 
 public class Clipboard {
     private static String lastText = "";
+    private static final int MAX_HISTORY = 100;
 
     public static String read() {
         try {
@@ -32,6 +33,9 @@ public class Clipboard {
         lastText = current;
         synchronized (history) {
             history.add(0, current);
+            if (history.size() > MAX_HISTORY) {
+                history.remove(history.size() - 1);
+            }
             System.out.println("Copied: " + current);
         }
         Main.refreshHistory();
@@ -54,7 +58,8 @@ public class Clipboard {
     public static void clearHistory() {
         synchronized (history) {
             history.clear();
-            lastText = "";
         }
+
+        lastText = "";
     }
 }
