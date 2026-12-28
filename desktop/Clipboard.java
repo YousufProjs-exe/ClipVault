@@ -41,7 +41,7 @@ public class Clipboard {
 
             System.out.println("Copied: " + current);
         }
-        
+
         Main.refreshHistory();
     }
 
@@ -60,11 +60,13 @@ public class Clipboard {
     }
 
     public static void clearHistory() {
+        String current = read();
+
         synchronized (history) {
             history.clear();
+            lastText = current;
         }
 
-        lastText = "";
         Main.refreshHistory();
     }
 }

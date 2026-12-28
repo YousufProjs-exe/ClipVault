@@ -34,7 +34,7 @@ public class Main {
 
             clearButton.addActionListener(e -> {
                 Clipboard.clearHistory();
-                refreshHistory();
+                // refreshHistory(); - doing in method itslef :saves time lol
             });
 
             header.add(heading, BorderLayout.CENTER);
