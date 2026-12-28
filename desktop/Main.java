@@ -38,6 +38,7 @@ public class Main {
                 @Override
                 public void actionPerformed(java.awt.event.ActionEvent e) {
                     searchField.setText("");
+                    searchField.transferFocus();
                 }
             });
             searchField.getActionMap().put("focusSearch", new AbstractAction() {
