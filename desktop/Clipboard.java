@@ -30,6 +30,12 @@ public class Clipboard {
         }
 
         lastText = current;
+        history.add(0, current);
         System.out.println("Copied: " + current);
+    }
+
+    public static final java.util.List<String> history = new java.util.ArrayList<>();
+    public static java.util.List<String> getHistory() {
+        return new java.util.ArrayList<>(history);
     }
 }
