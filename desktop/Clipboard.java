@@ -31,6 +31,7 @@ public class Clipboard {
 
         lastText = current;
         history.add(0, current);
+        Main.refreshHistory();
         System.out.println("Copied: " + current);
     }
 

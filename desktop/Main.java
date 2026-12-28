@@ -1,8 +1,10 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.BorderLayout;
 
 public class Main {
+
+    private static JPanel history = new JPanel();
+    private static JLabel empty;
     
     public static void main(String args[]) {
         SwingUtilities.invokeLater(() -> {
@@ -24,16 +26,29 @@ public class Main {
             header.add(title, BorderLayout.NORTH);
             header.add(description, BorderLayout.SOUTH);
 
-            JPanel history = new JPanel();
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
 
-            JPanel empty = new JPanel();
+            empty = new JLabel("No clipboard item yet");
             empty.setForeground(Color.GRAY);
-            empty.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+            empty.setAlignmentX(Component.CENTER_ALIGNMENT);
 
             history.add(Box.createVerticalGlue());
             history.add(empty);
             history.add(Box.createVerticalGlue());
+
+            // history = new JPanel();
+            // history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
+
+            // JPanel history = new JPanel();
+            // history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
+
+            // JPanel empty = new JPanel();
+            // empty.setForeground(Color.GRAY);
+            // empty.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+
+            // history.add(Box.createVerticalGlue());
+            // history.add(empty);
+            // history.add(Box.createVerticalGlue());
 
             JScrollPane scrollPane = new JScrollPane(history);
             scrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -56,6 +71,40 @@ public class Main {
                     }
                 }
             }).start();
+        });
+    }
+
+    public static void refreshHistory() {
+        SwingUtilities.invokeLater(() -> {
+            history.removeAll();
+
+            java.util.List<String> items = Clipboard.getHistory();
+
+            if (items.isEmpty()) {
+                empty.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+                history.add(Box.createVerticalGlue());
+                history.add(empty);
+                history.add(Box.createVerticalGlue());
+            }
+            else {
+                for(String item : items) {
+                    JTextArea text = new JTextArea(item);
+                    text.setLineWrap(true);
+                    text.setEditable(false);
+                    text.setFont(new Font("SansSerif", Font.PLAIN, 14));
+                    text.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+                    text.setBackground(new Color(245, 245, 245));
+
+                    JPanel entry = new JPanel(new BorderLayout());
+                    entry.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+                    entry.add(text, BorderLayout.CENTER);
+
+                    history.add(entry);
+                }
+            }
+
+            history.revalidate();
+            history.repaint();
         });
     }
 }
