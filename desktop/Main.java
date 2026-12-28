@@ -32,6 +32,13 @@ public class Main {
             heading.add(description, BorderLayout.SOUTH);
 
             searchField = new JTextField();
+            searchField.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearSearch");
+            searchField.getActionMap().put("clearSearch", new AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    searchField.setText("");
+                }
+            });
             searchField.setPreferredSize(new Dimension(240, 32));
             searchField.setToolTipText("Search through Clipboard");
 
