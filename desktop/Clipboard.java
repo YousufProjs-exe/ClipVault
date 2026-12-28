@@ -8,8 +8,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class Clipboard {
+
     private static String lastText = "";
     private static final int MAX_HISTORY = 100;
+    public static final java.util.Map<String, Long> timestamp = new java.util.HashMap<>();
     public static final Path HISTORY_FILE = Paths.get(System.getProperty("user.home"), ".clipvault", "history.txt");
     
     public static String read() {
@@ -39,6 +41,7 @@ public class Clipboard {
         synchronized (history) {
             history.remove(current);
             history.add(0, current);
+            timestamp.put(current, System.currentTimeMillis());
             
             if (history.size() > MAX_HISTORY) {
                 history.remove(history.size() - 1);
