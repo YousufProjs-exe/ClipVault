@@ -84,6 +84,17 @@ public class Main {
             Clipboard.loadHistory();
 
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
+            history.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift DELETE"), "clearHistory");
+            history.getActionMap().put("clearHistory", new AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    int choice = JOptionPane.showConfirmDialog(frame, "Clear all clipboard history?", "Confirm Clear", JOptionPane.YES_NO_OPTION);
+
+                    if (choice == JOptionPane.YES_OPTION) {
+                        Clipboard.clearHistory();
+                    }
+                }
+            });
 
             empty = new JLabel("No clipboard item yet");
             empty.setForeground(Color.GRAY);
