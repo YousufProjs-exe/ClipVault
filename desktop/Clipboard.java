@@ -80,6 +80,7 @@ public class Clipboard {
             synchronized (history) {
                 history.clear();
                 history.addAll(Files.readAllLines(HISTORY_FILE));
+                lastText = read();
             }
         }
         catch (IOException e) {

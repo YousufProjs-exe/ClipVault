@@ -74,6 +74,7 @@ public class Main {
 
             frame.add(mainPanel);
             frame.setVisible(true);
+            refreshHistory();
 
             new Thread(() -> {
                 while (true) {
