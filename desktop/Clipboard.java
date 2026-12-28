@@ -50,4 +50,11 @@ public class Clipboard {
             history.remove(item);
         }
     }
+
+    public static void clearHistory() {
+        synchronized (history) {
+            history.clear();
+            lastText = "";
+        }
+    }
 }

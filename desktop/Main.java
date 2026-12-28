@@ -1,5 +1,7 @@
 import javax.sound.sampled.Clip;
 import javax.swing.*;
+import javax.swing.border.Border;
+
 import java.awt.*;
 
 public class Main {
@@ -24,8 +26,20 @@ public class Main {
             description.setForeground(Color.GRAY);
 
             JPanel header = new JPanel(new BorderLayout());
-            header.add(title, BorderLayout.NORTH);
-            header.add(description, BorderLayout.SOUTH);
+            JPanel heading = new JPanel(new BorderLayout());
+            heading.add(title, BorderLayout.NORTH);
+            heading.add(description, BorderLayout.SOUTH);
+
+            JButton clearButton = new JButton("Clear ALL");
+            clearButton.setFocusable(false);
+
+            clearButton.addActionListener(e -> {
+                Clipboard.clearHistory();
+                refreshHistory();
+            });
+
+            header.add(heading, BorderLayout.CENTER);
+            header.add(clearButton, BorderLayout.EAST);
 
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
 
