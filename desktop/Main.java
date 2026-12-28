@@ -152,7 +152,8 @@ public class Main {
             items.removeIf(item -> !item.toLowerCase().contains(query));
 
             if (items.isEmpty()) {
-                empty.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+                empty.setText(searchField.getText().trim().isEmpty() ? "No Clipboard item yet" : "No matching clipboard items"); 
+                empty.setAlignmentX(Component.CENTER_ALIGNMENT);
                 history.add(Box.createVerticalGlue());
                 history.add(empty);
                 history.add(Box.createVerticalGlue());
