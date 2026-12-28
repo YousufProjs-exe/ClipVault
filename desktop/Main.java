@@ -2,11 +2,13 @@ import javax.sound.sampled.Clip;
 import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
+import java.security.PublicKey;
 
 public class Main {
 
     private static JPanel history = new JPanel();
     private static JLabel empty;
+    private static JTextField searchField;
     
     public static void main(String args[]) {
         SwingUtilities.invokeLater(() -> {
@@ -29,6 +31,28 @@ public class Main {
             heading.add(title, BorderLayout.NORTH);
             heading.add(description, BorderLayout.SOUTH);
 
+            searchField = new JTextField();
+            searchField.setPreferredSize(new Dimension(240, 32));
+            searchField.setToolTipText("Search through Clipboard");
+
+            searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+
+                @Override
+                public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                    refreshHistory();
+                }
+
+                @Override
+                public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                    refreshHistory();
+                }
+
+                @Override
+                public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                    refreshHistory();
+                }
+            });
+
             JButton clearButton = new JButton("Clear ALL");
             clearButton.setFocusable(false);
 
@@ -39,6 +63,7 @@ public class Main {
 
             header.add(heading, BorderLayout.CENTER);
             header.add(clearButton, BorderLayout.EAST);
+            header.add(searchField, BorderLayout.SOUTH);
 
             Clipboard.loadHistory();
 
@@ -96,6 +121,8 @@ public class Main {
             history.removeAll();
 
             java.util.List<String> items = Clipboard.getHistory();
+            String query = searchField.getText().trim().toLowerCase();
+            items.removeIf(item -> !item.toLowerCase().contains(query));
 
             if (items.isEmpty()) {
                 empty.setAlignmentX(JPanel.CENTER_ALIGNMENT);
