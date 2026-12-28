@@ -37,6 +37,15 @@ public class Clipboard {
 
     public static final java.util.List<String> history = new java.util.ArrayList<>();
     public static java.util.List<String> getHistory() {
-        return new java.util.ArrayList<>(history);
+        synchronized (history) {
+            return new java.util.ArrayList<>(history);
+        }
+    }
+
+    public static void delete(String item) {
+        synchronized (history) {
+            System.out.println("Deleted: " + item);
+            history.remove(item);
+        }
     }
 }

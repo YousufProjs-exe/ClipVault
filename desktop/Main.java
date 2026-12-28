@@ -1,3 +1,4 @@
+import javax.sound.sampled.Clip;
 import javax.swing.*;
 import java.awt.*;
 
@@ -104,10 +105,22 @@ public class Main {
                         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
                     });
 
+                    JButton deleteButton = new JButton("Delete");
+                    deleteButton.setFocusable(false);
+
+                    deleteButton.addActionListener(e -> {
+                        Clipboard.delete(item);
+                        refreshHistory();
+                    });
+
+                    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+                    actions.add(copyButton);
+                    actions.add(deleteButton);
+
                     JPanel entry = new JPanel(new BorderLayout(12, 0));
                     entry.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
                     entry.add(text, BorderLayout.CENTER);
-                    entry.add(copyButton, BorderLayout.EAST);
+                    entry.add(actions, BorderLayout.EAST);
 
                     history.add(entry);
                 }
