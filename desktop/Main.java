@@ -33,10 +33,18 @@ public class Main {
 
             searchField = new JTextField();
             searchField.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearSearch");
+            searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control F"), "focusSearch");
             searchField.getActionMap().put("clearSearch", new AbstractAction() {
                 @Override
                 public void actionPerformed(java.awt.event.ActionEvent e) {
                     searchField.setText("");
+                }
+            });
+            searchField.getActionMap().put("focusSearch", new AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    searchField.requestFocusInWindow();
+                    searchField.selectAll();
                 }
             });
             searchField.setPreferredSize(new Dimension(240, 32));
