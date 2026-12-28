@@ -40,6 +40,8 @@ public class Main {
             header.add(heading, BorderLayout.CENTER);
             header.add(clearButton, BorderLayout.EAST);
 
+            Clipboard.loadHistory();
+
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
 
             empty = new JLabel("No clipboard item yet");
