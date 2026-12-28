@@ -90,14 +90,24 @@ public class Main {
                 for(String item : items) {
                     JTextArea text = new JTextArea(item);
                     text.setLineWrap(true);
+                    text.setWrapStyleWord(true);
                     text.setEditable(false);
                     text.setFont(new Font("SansSerif", Font.PLAIN, 14));
                     text.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
                     text.setBackground(new Color(245, 245, 245));
 
-                    JPanel entry = new JPanel(new BorderLayout());
+                    JButton copyButton = new JButton("Copy");
+                    copyButton.setFocusable(false);
+
+                    copyButton.addActionListener(e -> {
+                        java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
+                        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+                    });
+
+                    JPanel entry = new JPanel(new BorderLayout(12, 0));
                     entry.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
                     entry.add(text, BorderLayout.CENTER);
+                    entry.add(copyButton, BorderLayout.EAST);
 
                     history.add(entry);
                 }
