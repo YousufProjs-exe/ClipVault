@@ -66,7 +66,14 @@ public class Clipboard {
             Files.createDirectories(HISTORY_FILE.getParent());
 
             synchronized (history) {
-                Files.write(HISTORY_FILE, history);
+                try (java.io.DataOutputStream out = new java.io.DataOutputStream(Files.newOutputStream(HISTORY_FILE))) {
+                    out.writeInt(history.size());
+                    for (String item : history) {
+                        out.writeUTF(item);
+                        out.writeLong(timestamp.getOrDefault(item, 0L));
+                    }
+                }
+                // Files.write(HISTORY_FILE, history);
             }
         }
         catch (IOException e) {
@@ -79,10 +86,22 @@ public class Clipboard {
             return ;
         }
 
-        try {
+        try (java.io.DataInputStream in = new java.io.DataInputStream(Files.newInputStream(HISTORY_FILE)) ) {
             synchronized (history) {
                 history.clear();
-                history.addAll(Files.readAllLines(HISTORY_FILE));
+                timestamp.clear();
+
+                int size = in.readInt();
+
+                for (int i = 0; i < size; i++) {
+                    String item = in.readUTF();
+                    long time = in.readLong();
+
+                    history.add(item);
+                    timestamp.put(item, time);
+                }
+
+                // history.addAll(Files.readAllLines(HISTORY_FILE));
                 lastText = read();
             }
         }
@@ -105,6 +124,8 @@ public class Clipboard {
         synchronized (history) {
             history.clear();
             lastText = current;
+
+            System.out.println("Cleared All");
         }
 
         Main.refreshHistory();
