@@ -3,6 +3,8 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 import java.security.PublicKey;
+import java.sql.Time;
+import java.util.Timer;
 
 public class Main {
 
@@ -126,6 +128,7 @@ public class Main {
 
             frame.add(mainPanel);
             frame.setVisible(true);
+            new javax.swing.Timer(500, e -> refreshHistory()).start();
             refreshHistory();
 
             new Thread(() -> {
@@ -192,9 +195,8 @@ public class Main {
                     entry.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
                     JPanel content = new JPanel(new BorderLayout(0, 5));
-                    JLabel time = new JLabel(Clipboard.timestamp.containsKey(item) ? 
-                        new java.text.SimpleDateFormat("dd MM, hh:mm a").format(new java.util.Date(Clipboard.timestamp.get(item))) : "Time unavailable"); 
-
+                    JLabel time = new JLabel(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
+                    
                     time.setForeground(Color.GRAY);
                     time.setFont(new Font("SansSerif",  Font.PLAIN, 11));
 
@@ -213,4 +215,25 @@ public class Main {
             history.repaint();
         });
     }
+
+    private static String RelativeTime(long timestamp) {
+        if (timestamp == 0) {
+            return "Time unavailable";
+        }
+
+        long sec = (System.currentTimeMillis() - timestamp) / 1000;
+
+        if (sec < 60) {
+            return "Just now";
+        }
+        if (sec < 3600) {
+            return (sec / 60) + "minutes ago";
+        }
+        if (sec < 86400) {
+            return (sec / 3600) + "hours ago";
+        }
+
+        return (sec / 86400) + "days ago";
+    }
+
 }
