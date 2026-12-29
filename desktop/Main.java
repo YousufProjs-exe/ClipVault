@@ -218,6 +218,26 @@ public class Main {
                     // entry.add(text, BorderLayout.CENTER);
                     entry.add(actions, BorderLayout.EAST);
 
+                    JPopupMenu menu = new JPopupMenu();
+                    JMenuItem copyItem =new JMenuItem("Copy");
+                    copyItem.addActionListener(e -> {
+                        java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
+
+                        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+                    });
+
+                    JMenuItem deleteItem = new JMenuItem("Delete");
+                    deleteItem.addActionListener(e -> {
+                        Clipboard.delete(item);
+                        refreshHistory();
+                    });
+
+                    menu.add(copyItem);
+                    menu.add(deleteItem);
+
+                    entry.setComponentPopupMenu(menu);
+                    text.setComponentPopupMenu(menu);
+
                     history.add(entry);
                 }
             }
