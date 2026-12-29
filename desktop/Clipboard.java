@@ -43,7 +43,9 @@ public class Clipboard {
             timestamp.put(current, System.currentTimeMillis());
             
             if (history.size() > MAX_HISTORY) {
-                history.remove(history.size() - 1);
+                // history.remove(history.size() - 1);
+                String removed = history.remove(history.size() - 1);
+                timestamp.remove(removed);
             }
             
             System.out.println("Copied: " + current);
@@ -148,6 +150,7 @@ public class Clipboard {
 
         synchronized (history) {
             history.clear();
+            timestamp.clear();
             lastText = current;
 
             System.out.println("Cleared All");
