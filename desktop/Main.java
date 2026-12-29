@@ -128,7 +128,7 @@ public class Main {
 
             frame.add(mainPanel);
             frame.setVisible(true);
-            new javax.swing.Timer(500, e -> refreshHistory()).start();
+            new javax.swing.Timer(60000, e -> updateTS()).start();
             refreshHistory();
 
             new Thread(() -> {
@@ -146,7 +146,7 @@ public class Main {
         });
     }
 
-    public static void refreshHistory() {
+    public static void refreshHistory() { 
         SwingUtilities.invokeLater(() -> {
             history.removeAll();
 
@@ -265,6 +265,19 @@ public class Main {
         }
 
         return (sec / 86400) + "days ago";
+    }
+
+    public static void updateTS() {
+        for (Component component : history.getComponents()) {
+            if (component instanceof JPanel entry) {
+                JPanel content = (JPanel) entry.getComponent(0);
+                JLabel time = (JLabel) content.getComponent(1);
+                JTextArea text = (JTextArea) content.getComponent(0);
+                String item = text.getText();
+
+                time.setText(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
+            }
+        }
     }
 
 }
