@@ -3,6 +3,7 @@ import java.nio.file.*;
 import java.awt.Toolkit;
 // import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
+import java.nio.file.StandardCopyOption;
 import java.awt.datatransfer.Transferable;
 
 public class Clipboard {
@@ -60,69 +61,71 @@ public class Clipboard {
     }
     
     public static void saveHistory() {
+        Path tempFile = HISTORY_FILE.resolveSibling("history.tmp");
+
         try {
             Files.createDirectories(HISTORY_FILE.getParent());
-        
+
             synchronized (history) {
-                try (DataOutputStream out = new DataOutputStream(
-                        Files.newOutputStream(HISTORY_FILE))) {
-                        
+                try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(tempFile))) {
                     out.writeInt(history.size());
-                        
+
                     for (String item : history) {
                         byte[] data = item.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                    
+
                         out.writeInt(data.length);
                         out.write(data);
                         out.writeLong(timestamp.getOrDefault(item, 0L));
                     }
                 }
+
+                Files.move(tempFile, HISTORY_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             }
         }
         catch (IOException e) {
             e.printStackTrace();
         }
     }
-    
+
     public static void loadHistory() {
         if (!Files.exists(HISTORY_FILE)) {
             return;
         }
-    
+
         try (DataInputStream in = new DataInputStream(
                 Files.newInputStream(HISTORY_FILE))) {
-                
+
             synchronized (history) {
                 history.clear();
                 timestamp.clear();
-            
+
                 int size = in.readInt();
-            
+
                 if (size < 0 || size > MAX_HISTORY) {
                     throw new IOException("Invalid clipboard history size");
                 }
-            
+
                 for (int i = 0; i < size; i++) {
                     int length = in.readInt();
-                
+
                     if (length < 0 || length > 10_000_000) {
                         throw new IOException("Invalid clipboard entry size");
                     }
-                
+
                     byte[] data = new byte[length];
                     in.readFully(data);
-                
+
                     String item = new String(
                         data,
                         java.nio.charset.StandardCharsets.UTF_8
                     );
-                
+
                     long time = in.readLong();
-                
+
                     history.add(item);
                     timestamp.put(item, time);
                 }
-            
+
                 lastText = read();
             }
         }
