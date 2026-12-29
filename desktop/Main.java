@@ -171,6 +171,17 @@ public class Main {
                     text.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
                     text.setBackground(new Color(245, 245, 245));
 
+                    text.addMouseListener(new java.awt.event.MouseAdapter() {
+                        @Override
+                        public void mouseClicked(java.awt.event.MouseEvent e) {
+                            if (e.getClickCount() == 2) {
+                                java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
+
+                                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+                            }
+                        }
+                    });
+
                     JButton copyButton = new JButton("Copy");
                     copyButton.setFocusable(false);
 
