@@ -11,6 +11,7 @@ public class Clipboard {
     private static String lastText = "";
     private static final int MAX_HISTORY = 100;
     public static final java.util.Map<String, Long> timestamp = new java.util.HashMap<>();
+    public static final java.util.Set<String> pinned = new java.util.HashSet<>();
     public static final Path HISTORY_FILE = Paths.get(System.getProperty("user.home"), ".clipvault", "history.txt");
     
     public static String read() {
@@ -79,6 +80,14 @@ public class Clipboard {
                         out.write(data);
                         out.writeLong(timestamp.getOrDefault(item, 0L));
                     }
+
+                    out.writeInt(pinned.size());
+
+                    for (String item : pinned) {
+                        byte[] data = item.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        out.writeInt(data.length);
+                        out.write(data);
+                    }
                 }
 
                 Files.move(tempFile, HISTORY_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -117,15 +126,35 @@ public class Clipboard {
                     byte[] data = new byte[length];
                     in.readFully(data);
 
-                    String item = new String(
-                        data,
-                        java.nio.charset.StandardCharsets.UTF_8
-                    );
-
+                    String item = new String(data, java.nio.charset.StandardCharsets.UTF_8);
                     long time = in.readLong();
 
                     history.add(item);
                     timestamp.put(item, time);
+                }
+
+                pinned.clear();
+
+                if (in.available() > 0) {
+                    int pinCount = in.readInt();
+
+                    if (pinCount < 0 || pinCount > MAX_HISTORY) {
+                        throw new IOException("Invalid pinned item count");
+                    }
+
+                    for (int i = 0; i < pinCount; i++ ) {
+                        int len = in.readInt();
+
+                        if (len < 0 || len > 10_000_000) {
+                            throw new IOException("Invalid pinned item size");
+                        }
+
+                        byte[] data = new byte[len];
+                        in.readFully(data);
+
+                        pinned.add(new String(data, java.nio.charset.StandardCharsets.UTF_8));
+                        
+                    }
                 }
 
                 lastText = read();
@@ -158,6 +187,19 @@ public class Clipboard {
 
         Main.refreshHistory();
         saveHistory();
+    }
+
+    public static boolean isPinned(String item) {
+        synchronized (history) {
+            return pinned.contains(item);
+        }
+    }
+    public static void togglePin(String item) {
+        synchronized (history) {
+            if (!pinned.remove(item)) {
+                pinned.add(item);
+            }
+        }
     }
 
 }
