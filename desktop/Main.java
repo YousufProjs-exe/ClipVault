@@ -151,6 +151,7 @@ public class Main {
             history.removeAll();
 
             java.util.List<String> items = Clipboard.getHistory();
+            items.sort((a, b) -> Boolean.compare(Clipboard.isPinned(b), Clipboard.isPinned(a)));
             String query = searchField.getText().trim().toLowerCase();
             items.removeIf(item -> !item.toLowerCase().contains(query));
 
