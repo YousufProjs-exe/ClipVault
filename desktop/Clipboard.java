@@ -47,7 +47,8 @@ public class Clipboard {
                 // history.remove(history.size() - 1);
                 String removed = history.remove(history.size() - 1);
                 timestamp.remove(removed);
-                pinned.clear();
+                // pinned.clear();
+                pinned.remove(removed);
             }
             
             System.out.println("Copied: " + current);
