@@ -198,7 +198,16 @@ public class Main {
                         refreshHistory();
                     });
 
+                    // JButton pinButton = new JButton("pin");
+                    JButton pinButton = new JButton(Clipboard.isPinned(item) ? "Unpin" : "Pin");
+                    pinButton.setFocusable(false);
+                    pinButton.addActionListener(e -> {
+                        Clipboard.togglePin(item);
+                        refreshHistory();
+                    });
+
                     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+                    actions.add(pinButton);
                     actions.add(copyButton);
                     actions.add(deleteButton);
 

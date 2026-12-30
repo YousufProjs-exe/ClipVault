@@ -200,6 +200,9 @@ public class Clipboard {
                 pinned.add(item);
             }
         }
+
+        System.out.println("Pin/Unpin:" + item);
+        saveHistory();
     }
 
 }
