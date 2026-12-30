@@ -47,6 +47,7 @@ public class Clipboard {
                 // history.remove(history.size() - 1);
                 String removed = history.remove(history.size() - 1);
                 timestamp.remove(removed);
+                pinned.clear();
             }
             
             System.out.println("Copied: " + current);
@@ -170,6 +171,7 @@ public class Clipboard {
             System.out.println("Deleted: " + item);
             history.remove(item);
             timestamp.remove(item);
+            pinned.remove(item);
         }
         saveHistory();
     }
@@ -180,6 +182,7 @@ public class Clipboard {
         synchronized (history) {
             history.clear();
             timestamp.clear();
+            pinned.clear();
             lastText = current;
 
             System.out.println("Cleared All");
