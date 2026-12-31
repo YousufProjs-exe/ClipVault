@@ -37,6 +37,7 @@ public class Main {
             searchField = new JTextField();
             searchField.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearSearch");
             searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control F"), "focusSearch");
+            searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift P"), "togglePinned");
             searchField.getActionMap().put("clearSearch", new AbstractAction() {
                 @Override
                 public void actionPerformed(java.awt.event.ActionEvent e) {
@@ -49,6 +50,13 @@ public class Main {
                 public void actionPerformed(java.awt.event.ActionEvent e) {
                     searchField.requestFocusInWindow();
                     searchField.selectAll();
+                }
+            });
+            searchField.getActionMap().put("togglePinned", new AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    showPinnedOnly = !showPinnedOnly;
+                    refreshHistory();
                 }
             });
             searchField.setPreferredSize(new Dimension(240, 32));
@@ -75,7 +83,7 @@ public class Main {
             JButton clearButton = new JButton("Clear ALL");
             clearButton.setFocusable(false);
 
-            clearButton.addActionListener(e -> {
+            clearButton.addActionListener(e -> { 
                 Clipboard.clearHistory();
                 // refreshHistory(); - doing in method itslef :saves time lol
             });
