@@ -11,6 +11,7 @@ public class Main {
     private static JPanel history = new JPanel();
     private static JLabel empty;
     private static JTextField searchField;
+    private static boolean showPinnedOnly = false;
     
     public static void main(String args[]) {
         SwingUtilities.invokeLater(() -> {
@@ -78,10 +79,23 @@ public class Main {
                 Clipboard.clearHistory();
                 // refreshHistory(); - doing in method itslef :saves time lol
             });
-
+            
+            JButton pinnedFilter = new JButton("Show Pinned");
+            pinnedFilter.setFocusable(false);
+            
+            pinnedFilter.addActionListener(e -> {
+                showPinnedOnly = !showPinnedOnly;
+                pinnedFilter.setText(showPinnedOnly ? "Show All" : "Pinned Only");
+                refreshHistory();
+            });
+            
+            JPanel searchPanel = new JPanel(new BorderLayout(8, 0));
+            searchPanel.add(searchField, BorderLayout.CENTER);
+            searchPanel.add(pinnedFilter, BorderLayout.EAST);
+            
             header.add(heading, BorderLayout.CENTER);
             header.add(clearButton, BorderLayout.EAST);
-            header.add(searchField, BorderLayout.SOUTH);
+            header.add(searchPanel, BorderLayout.SOUTH);
 
             Clipboard.loadHistory();
 
@@ -153,7 +167,10 @@ public class Main {
             java.util.List<String> items = Clipboard.getHistory();
             items.sort((a, b) -> Boolean.compare(Clipboard.isPinned(b), Clipboard.isPinned(a)));
             String query = searchField.getText().trim().toLowerCase();
-            items.removeIf(item -> !item.toLowerCase().contains(query));
+            // items.removeIf(item -> !item.toLowerCase().contains(query));
+            items.removeIf(item -> 
+                !item.toLowerCase().contains(query) || (showPinnedOnly && !Clipboard.isPinned(item))
+            );
 
             if (items.isEmpty()) {
                 empty.setText(searchField.getText().trim().isEmpty() ? "No Clipboard item yet" : "No matching clipboard items"); 
