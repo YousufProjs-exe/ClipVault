@@ -162,8 +162,24 @@ public class Main {
                 history.add(empty);
                 history.add(Box.createVerticalGlue());
             }
+            // else {
+            //     for(String item : items) {
             else {
-                for(String item : items) {
+                Boolean previousPinned = null;
+                for (String item : items ) {
+                    boolean itemPinned = Clipboard.isPinned(item);
+                    if (previousPinned == null || previousPinned != itemPinned) {
+                        JLabel section = new JLabel(itemPinned ? "Pinned" : "History");
+                        
+                        section.setFont(new Font("SansSerif", Font.BOLD, 15));
+                        section.setForeground(Color.GRAY);
+                        section.setBorder(BorderFactory.createEmptyBorder(12, 0, 8, 0));
+                        section.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                        history.add(section);
+                        // previousPinned = item;
+                        previousPinned = itemPinned;
+                    }
                     JTextArea text = new JTextArea(item);
                     text.setLineWrap(true);
                     text.setWrapStyleWord(true);
