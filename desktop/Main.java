@@ -215,6 +215,12 @@ public class Main {
                         refreshHistory();
                     });
 
+                    JMenuItem pinItem = new JMenuItem(Clipboard.isPinned(item) ? "Unpin" : "Pin");
+                    pinItem.addActionListener(e -> {
+                        Clipboard.togglePin(item);
+                        refreshHistory();
+                    });
+
                     // JButton pinButton = new JButton("pin");
                     JButton pinButton = new JButton(Clipboard.isPinned(item) ? "Unpin" : "Pin");
                     pinButton.setFocusable(false);
@@ -259,6 +265,7 @@ public class Main {
                     });
 
                     menu.add(copyItem);
+                    menu.add(pinItem);
                     menu.add(deleteItem);
 
                     entry.setComponentPopupMenu(menu);
