@@ -1,3 +1,4 @@
+
 import javax.sound.sampled.Clip;
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -286,18 +287,18 @@ public class Main {
                         }
                     });
 
-                    JButton copyButton = new JButton("Copy");
-                    copyButton.setFocusable(false);
+                    JPopupMenu menu = new JPopupMenu();
+                    menu.setBackground(new Color(37, 37, 38));
+                    menu.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
 
-                    copyButton.addActionListener(e -> {
-                        java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
-                        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+                    JMenuItem pinItem = new JMenuItem(Clipboard.isPinned(item) ? "Unpin" : "Pin");
+                    pinItem.addActionListener(e -> {
+                        Clipboard.togglePin(item);
+                        refreshHistory();
                     });
 
-                    JButton editButton = new JButton("Edit");
-                    editButton.setFocusable(false);
-
-                    editButton.addActionListener(e -> {
+                    JMenuItem editItem = new JMenuItem("Edit");
+                    editItem.addActionListener(e -> {
                         JTextArea editor = new JTextArea(item, 10, 40);
                         editor.setLineWrap(true);
                         editor.setWrapStyleWord(true);
@@ -307,7 +308,7 @@ public class Main {
                         editor.setCaretColor(new Color(220, 220, 220));
                         editor.setSelectionColor(new Color(75, 75, 75));
                         editor.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-                        
+
                         JScrollPane editorScroll = new JScrollPane(editor);
                         editorScroll.setPreferredSize(new Dimension(450, 220));
 
@@ -320,50 +321,42 @@ public class Main {
                         }
                     });
 
-                    JButton deleteButton = new JButton("Delete");
-                    deleteButton.setFocusable(false);
+                    JMenuItem copyItem = new JMenuItem("Copy");
+                    copyItem.addActionListener(e -> {
+                        java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
+                        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+                    });
 
-                    deleteButton.addActionListener(e -> {
+                    JMenuItem deleteItem = new JMenuItem("Delete");
+                    deleteItem.addActionListener(e -> {
                         Clipboard.delete(item);
                         refreshHistory();
                     });
 
-                    JMenuItem pinItem = new JMenuItem(Clipboard.isPinned(item) ? "Unpin" : "Pin");
-                    pinItem.addActionListener(e -> {
-                        Clipboard.togglePin(item);
-                        refreshHistory();
-                    });
-
-                    // JButton pinButton = new JButton("pin");
-                    JButton pinButton = new JButton(Clipboard.isPinned(item) ? "Unpin" : "Pin");
-                    pinButton.setFocusable(false);
-                    pinButton.addActionListener(e -> {
-                        Clipboard.togglePin(item);
-                        refreshHistory();
-                    });
-
-                    // for freq buttons 
-                    Color buttonBG = new Color(55, 55, 55);
-                    Color buttonFG = new Color(220, 220, 220);
-                    Color buttonBorder = new Color(65, 65, 65);
-                    for (JButton button : new JButton[]{pinButton, editButton, copyButton, deleteButton}) {
-                        button.setBackground(buttonBG);
-                        button.setForeground(buttonFG);
-                        button.setBorder(BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(buttonBorder),
-                            BorderFactory.createEmptyBorder(5, 10, 5, 10)
-                        ));
-                        button.setFont(new Font("SansSerif", Font.PLAIN, 12));
-                        button.setFocusable(false);
-                        button.setOpaque(true);
+                    for (JMenuItem Mitems : new JMenuItem[]{pinItem, editItem, copyItem, deleteItem}) {
+                        Mitems.setBackground(new Color(55, 55, 55));
+                        Mitems.setForeground(new Color(220, 220, 220));
+                        Mitems.setOpaque(true);
+                        menu.add(Mitems);
                     }
+
+                    JButton menuButton = new JButton("⋯");
+                    menuButton.setFocusable(false);
+                    menuButton.setToolTipText("More actions");
+                    menuButton.setFont(new Font("SansSerif", Font.BOLD, 19));
+                    menuButton.setBackground(new Color(55, 55, 55));
+                    menuButton.setForeground(new Color(220, 220, 220));
+                    menuButton.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(65, 65, 65)),
+                        BorderFactory.createEmptyBorder(2, 10, 4, 10)
+                    ));
+                    menuButton.setOpaque(true);
+
+                    menuButton.addActionListener(e -> menu.show(menuButton, 0, menuButton.getHeight()));
 
                     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
                     actions.setBackground(new Color(37, 37, 38));
-                    actions.add(pinButton);
-                    actions.add(editButton);
-                    actions.add(copyButton);
-                    actions.add(deleteButton);
+                    actions.add(menuButton);
 
                     JPanel content = new JPanel(new BorderLayout(0, 7));
                     content.setBackground(new Color(37, 37, 38));
@@ -385,33 +378,6 @@ public class Main {
                     entry.add(content, BorderLayout.CENTER);
                     // entry.add(text, BorderLayout.CENTER);
                     entry.add(actions, BorderLayout.EAST);
-
-                    JPopupMenu menu = new JPopupMenu();
-                    menu.setBackground(new Color(37, 37, 38));
-                    menu.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
-
-                    JMenuItem copyItem =new JMenuItem("Copy");
-                    copyItem.addActionListener(e -> {
-                        java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
-
-                        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
-                    });
-
-                    JMenuItem deleteItem = new JMenuItem("Delete");
-                    deleteItem.addActionListener(e -> {
-                        Clipboard.delete(item);
-                        refreshHistory();
-                    });
-
-                    for (JMenuItem Mitems : new JMenuItem[]{copyItem, pinItem, deleteItem}) {
-                        Mitems.setBackground(new Color(55, 55, 55));
-                        Mitems.setForeground(new Color(220, 220, 220));
-                        Mitems.setOpaque(true);
-                    }
-
-                    menu.add(copyItem);
-                    menu.add(pinItem);
-                    menu.add(deleteItem);
 
                     entry.setComponentPopupMenu(menu);
                     text.setComponentPopupMenu(menu);
