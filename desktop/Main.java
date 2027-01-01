@@ -283,6 +283,18 @@ public class Main {
                         refreshHistory();
                     });
 
+                    // for freq buttons 
+                    Color buttonBG = new Color(55, 55, 55);
+                    Color buttonFG = new Color(220, 220, 220);
+                    Color buttonBorder = new Color(65, 65, 65);
+                    for (JButton button : new JButton[]{pinButton, copyButton, deleteButton}) {
+                        button.setBackground(buttonBG);
+                        button.setForeground(buttonFG);
+                        button.setBorder(BorderFactory.createLineBorder(buttonBorder));
+                        button.setFocusable(false);
+                        button.setOpaque(true);
+                    }
+
                     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
                     actions.setBackground(new Color(37, 37, 38));
                     actions.add(pinButton);
