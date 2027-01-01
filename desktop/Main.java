@@ -133,6 +133,7 @@ public class Main {
             Clipboard.loadHistory();
 
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
+            history.setBackground(new Color(30, 30, 30));
             history.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift DELETE"), "clearHistory");
             history.getActionMap().put("clearHistory", new AbstractAction() {
                 @Override
@@ -222,7 +223,8 @@ public class Main {
                         JLabel section = new JLabel(itemPinned ? "Pinned" : "History");
                         
                         section.setFont(new Font("SansSerif", Font.BOLD, 15));
-                        section.setForeground(Color.GRAY);
+                        // section.setForeground(Color.GRAY);
+                        section.setForeground(new Color(150, 150, 150));
                         section.setBorder(BorderFactory.createEmptyBorder(12, 0, 8, 0));
                         section.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -236,7 +238,9 @@ public class Main {
                     text.setEditable(false);
                     text.setFont(new Font("SansSerif", Font.PLAIN, 14));
                     text.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-                    text.setBackground(new Color(245, 245, 245));
+                    text.setBackground(new Color(55, 55, 55));
+                    text.setForeground(new Color(220, 220, 220));
+                    text.setCaretColor(new Color(220, 220, 220));
 
                     text.addMouseListener(new java.awt.event.MouseAdapter() {
                         @Override
@@ -280,19 +284,22 @@ public class Main {
                     });
 
                     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+                    actions.setBackground(new Color(37, 37, 38));
                     actions.add(pinButton);
                     actions.add(copyButton);
                     actions.add(deleteButton);
 
                     JPanel entry = new JPanel(new BorderLayout(12, 0));
-                    entry.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+                    entry.setBackground(new Color(37, 37, 38));
+                    entry.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)), BorderFactory.createEmptyBorder(8, 8, 8, 8)));
 
                     JPanel content = new JPanel(new BorderLayout(0, 5));
                     JLabel time = new JLabel(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
                     
-                    time.setForeground(Color.GRAY);
+                    time.setForeground(new Color(150, 150, 150));
                     time.setFont(new Font("SansSerif",  Font.PLAIN, 11));
 
+                    content.setBackground(new Color(37, 37, 38));
                     content.add(text, BorderLayout.CENTER);
                     content.add(time, BorderLayout.SOUTH);
                     
