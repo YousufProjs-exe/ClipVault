@@ -294,6 +294,32 @@ public class Main {
                         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
                     });
 
+                    JButton editButton = new JButton("Edit");
+                    editButton.setFocusable(false);
+
+                    editButton.addActionListener(e -> {
+                        JTextArea editor = new JTextArea(item, 10, 40);
+                        editor.setLineWrap(true);
+                        editor.setWrapStyleWord(true);
+                        editor.setFont(new Font("SansSerif", Font.PLAIN, 13));
+                        editor.setBackground(new Color(37, 37, 38));
+                        editor.setForeground(new Color(220, 220, 220));
+                        editor.setCaretColor(new Color(220, 220, 220));
+                        editor.setSelectionColor(new Color(75, 75, 75));
+                        editor.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+                        
+                        JScrollPane editorScroll = new JScrollPane(editor);
+                        editorScroll.setPreferredSize(new Dimension(450, 220));
+
+                        int choice = JOptionPane.showConfirmDialog(history, editorScroll, "Edit Item?", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+                        if (choice == JOptionPane.OK_OPTION) {
+                            if (Clipboard.update(item, editor.getText())) {
+                                refreshHistory();
+                            }
+                        }
+                    });
+
                     JButton deleteButton = new JButton("Delete");
                     deleteButton.setFocusable(false);
 
@@ -320,7 +346,7 @@ public class Main {
                     Color buttonBG = new Color(55, 55, 55);
                     Color buttonFG = new Color(220, 220, 220);
                     Color buttonBorder = new Color(65, 65, 65);
-                    for (JButton button : new JButton[]{pinButton, copyButton, deleteButton}) {
+                    for (JButton button : new JButton[]{pinButton, editButton, copyButton, deleteButton}) {
                         button.setBackground(buttonBG);
                         button.setForeground(buttonFG);
                         button.setBorder(BorderFactory.createCompoundBorder(
@@ -335,6 +361,7 @@ public class Main {
                     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
                     actions.setBackground(new Color(37, 37, 38));
                     actions.add(pinButton);
+                    actions.add(editButton);
                     actions.add(copyButton);
                     actions.add(deleteButton);
 

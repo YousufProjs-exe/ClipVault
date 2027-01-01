@@ -177,6 +177,46 @@ public class Clipboard {
         saveHistory();
     }
 
+    public static boolean update(String oldText, String newText) {
+        if (newText == null || newText.isBlank()) {
+            return false;
+        }
+
+        newText = newText.trim();
+
+        synchronized (history) {
+            if (!history.contains(oldText)) {
+                return false;  
+            }
+
+            if (oldText.equals(newText)) {
+                return true;    
+            }
+
+            int index = history.indexOf(oldText);
+            boolean wasPinned = pinned.remove(oldText);
+
+            history.remove(oldText);
+            timestamp.remove(oldText);
+
+            history.remove(newText);
+            timestamp.remove(newText);
+
+            history.add(Math.min(index, history.size()), newText);
+            timestamp.put(newText, System.currentTimeMillis());
+
+            // pinned.add(oldText);
+            if (wasPinned) {
+                pinned.add(newText);
+            }
+
+            System.out.println("Edit:" + oldText + " to " + newText);
+        }
+
+        saveHistory();
+        return true;
+    }
+
     public static void clearHistory() {
         String current = read();
 
