@@ -323,6 +323,9 @@ public class Main {
                     entry.add(actions, BorderLayout.EAST);
 
                     JPopupMenu menu = new JPopupMenu();
+                    menu.setBackground(new Color(37, 37, 38));
+                    menu.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
+
                     JMenuItem copyItem =new JMenuItem("Copy");
                     copyItem.addActionListener(e -> {
                         java.awt.datatransfer.StringSelection selection = new java.awt.datatransfer.StringSelection(item);
@@ -335,6 +338,12 @@ public class Main {
                         Clipboard.delete(item);
                         refreshHistory();
                     });
+
+                    for (JMenuItem Mitems : new JMenuItem[]{copyItem, pinItem, deleteItem}) {
+                        Mitems.setBackground(new Color(55, 55, 55));
+                        Mitems.setForeground(new Color(220, 220, 220));
+                        Mitems.setOpaque(true);
+                    }
 
                     menu.add(copyItem);
                     menu.add(pinItem);
