@@ -21,16 +21,23 @@ public class Main {
             frame.setLocationRelativeTo(null);
 
             JPanel mainPanel = new JPanel(new BorderLayout(0, 20));
+            // mainPanel.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+            // JPanel mainPanel = new JPanel(new BorderLayout(0, 18));
+            mainPanel.setBackground(new Color(30, 30, 30));
             mainPanel.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
             JLabel title = new JLabel("ClipVault");
+            title.setForeground(new Color(220, 220, 220));
             title.setFont(new Font("SansSerif", Font.BOLD, 25));
 
             JLabel description = new JLabel("Your clipboard history");
-            description.setForeground(Color.GRAY);
+            description.setForeground(new Color(150, 150, 150));
 
             JPanel header = new JPanel(new BorderLayout());
+            header.setBackground(new Color(37, 37, 38));
+
             JPanel heading = new JPanel(new BorderLayout());
+            heading.setBackground(new Color(37, 37, 38));
             heading.add(title, BorderLayout.NORTH);
             heading.add(description, BorderLayout.SOUTH);
 
