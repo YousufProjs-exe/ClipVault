@@ -146,8 +146,8 @@ public class Main {
                 }
             });
 
-            empty = new JLabel("No clipboard item yet");
-            empty.setForeground(Color.GRAY);
+            empty = new JLabel("No clpboard item yet - copy something!");
+            empty.setForeground(new Color(150, 150, 150));
             empty.setAlignmentX(Component.CENTER_ALIGNMENT);
 
             history.add(Box.createVerticalGlue());
@@ -170,6 +170,9 @@ public class Main {
 
             JScrollPane scrollPane = new JScrollPane(history);
             scrollPane.setBorder(BorderFactory.createEmptyBorder());
+            scrollPane.setBackground(new Color(30, 30, 30));
+            scrollPane.getViewport().setBackground(new Color(30, 30, 30));
+            scrollPane.getVerticalScrollBar().setBackground(new Color(37, 37, 38));
 
             mainPanel.add(header, BorderLayout.NORTH);
             mainPanel.add(scrollPane, BorderLayout.CENTER);
