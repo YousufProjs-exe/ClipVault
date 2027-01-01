@@ -3,8 +3,8 @@
 ![main](./assets/1.png)
 
 A desktop clipboard manager buit with Java Swing !
-ClipVault the Desktop keeps the track of copied text, saves clipboard history and gives you a simple way to search, pin, efit, and also manage what all your ve copied - the clipboard items.
-ClipVault the Web is a web based attempt of mine to create ClipVault - web version only works on the same site, sory.
+ClipVault the [Desktop](https://github.com/YousufProjs-exe/ClipVault/releases/) keeps the track of copied text, saves clipboard history and gives you a simple way to search, pin, efit, and also manage what all your ve copied - the clipboard items.
+ClipVault the [Web](https://yousufprojs-exe.github.io/ClipVault/) is a web based attempt of mine to create ClipVault - web version only works on the same site, sory.
 
 ## Features  
 
