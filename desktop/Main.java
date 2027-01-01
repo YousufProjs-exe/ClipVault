@@ -22,6 +22,7 @@ public class Main {
             JFrame frame = new JFrame("ClipVault");
             ImageIcon appIcon = new ImageIcon(Main.class.getResource("/ClipVault.png"));
             frame.setIconImage(appIcon.getImage());
+            System.out.println("Icon loaded: " + (appIcon.getIconWidth() > 0));
             frame.setSize(900, 600);
             frame.setMinimumSize(new Dimension(700, 450));
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
