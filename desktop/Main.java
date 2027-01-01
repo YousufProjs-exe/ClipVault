@@ -12,41 +12,55 @@ public class Main {
     private static JLabel empty;
     private static JTextField searchField;
     private static boolean showPinnedOnly = false;
-    
+
     public static void main(String args[]) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("ClipVault");
             frame.setSize(900, 600);
+            frame.setMinimumSize(new Dimension(700, 450));
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLocationRelativeTo(null);
 
-            JPanel mainPanel = new JPanel(new BorderLayout(0, 20));
+            Color background = new Color(30, 30, 30);
+            Color panel = new Color(37, 37, 38);
+            Color foreground = new Color(220, 220, 220);
+            Color button = new Color(55, 55, 55);
+            Color border = new Color(65, 65, 65);
+            Color muted = new Color(150, 150, 150);
+
+            JPanel mainPanel = new JPanel(new BorderLayout(0, 18));
             // mainPanel.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
             // JPanel mainPanel = new JPanel(new BorderLayout(0, 18));
-            mainPanel.setBackground(new Color(30, 30, 30));
+            mainPanel.setBackground(background);
             mainPanel.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
             JLabel title = new JLabel("ClipVault");
-            title.setForeground(new Color(220, 220, 220));
-            title.setFont(new Font("SansSerif", Font.BOLD, 25));
+            title.setForeground(foreground);
+            title.setFont(new Font("SansSerif", Font.BOLD, 26));
 
             JLabel description = new JLabel("Your clipboard history");
-            description.setForeground(new Color(150, 150, 150));
+            description.setForeground(muted);
+            description.setFont(new Font("SansSerif", Font.PLAIN, 13));
 
-            JPanel header = new JPanel(new BorderLayout());
-            header.setBackground(new Color(37, 37, 38));
+            JPanel header = new JPanel();
+            header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+            header.setBackground(background);
 
             JPanel heading = new JPanel(new BorderLayout());
-            heading.setBackground(new Color(37, 37, 38));
+            heading.setBackground(background);
             heading.add(title, BorderLayout.NORTH);
             heading.add(description, BorderLayout.SOUTH);
 
             searchField = new JTextField();
-            searchField.setBackground(new Color(55, 55, 55));
-            searchField.setForeground(new Color(220, 220, 220));
-            searchField.setCaretColor(new Color(220, 220, 220));
-            searchField.setSelectionColor(new Color(65, 65, 65));
-            searchField.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
+            searchField.setBackground(button);
+            searchField.setForeground(foreground);
+            searchField.setCaretColor(foreground);
+            searchField.setSelectionColor(new Color(75, 75, 75));
+            searchField.setFont(new Font("SansSerif", Font.PLAIN, 13));
+            searchField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(border),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)
+            ));
             searchField.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearSearch");
             searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control F"), "focusSearch");
             searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift P"), "togglePinned");
@@ -71,7 +85,7 @@ public class Main {
                     refreshHistory();
                 }
             });
-            searchField.setPreferredSize(new Dimension(240, 32));
+            searchField.setPreferredSize(new Dimension(240, 38));
             searchField.setToolTipText("Search through Clipboard");
 
             searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -92,17 +106,17 @@ public class Main {
                 }
             });
 
-            JButton clearButton = new JButton("Clear ALL");
+            JButton clearButton = new JButton("Clear All");
             clearButton.setFocusable(false); //hm
 
             clearButton.addActionListener(e -> { 
                 Clipboard.clearHistory();
                 // refreshHistory(); - doing in method itslef :saves time lol
             });
-            
-            JButton pinnedFilter = new JButton("Show Pinned");
+
+            JButton pinnedFilter = new JButton("Pinned Only");
             pinnedFilter.setFocusable(false); //hm
-            
+
             pinnedFilter.addActionListener(e -> {
                 showPinnedOnly = !showPinnedOnly;
                 pinnedFilter.setText(showPinnedOnly ? "Show All" : "Pinned Only");
@@ -112,28 +126,38 @@ public class Main {
             // for both clr and pin (BUTTONS) 
             Color buttonBG = new Color(55, 55, 55);
             // Color buttonBG = new Color(65, 65, 65);
-            Color foreground = new Color(220, 220, 220);
-            Color border = new Color(65, 65, 65);
-            for (JButton button : new JButton[]{clearButton, pinnedFilter}) {
-                button.setBackground(buttonBG);
-                button.setForeground(foreground);
-                button.setBorder(BorderFactory.createLineBorder(border));
-                button.setFocusable(false); //-hm
-                button.setOpaque(true); 
+            Color foregroundColor = new Color(220, 220, 220);
+            Color borderColor = new Color(65, 65, 65);
+            for (JButton Ibutton : new JButton[]{clearButton, pinnedFilter}) {
+                Ibutton.setBackground(buttonBG);
+                Ibutton.setForeground(foregroundColor);
+                Ibutton.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(borderColor),
+                    BorderFactory.createEmptyBorder(7, 13, 7, 13)
+                ));
+                Ibutton.setFont(new Font("SansSerif", Font.PLAIN, 12));
+                Ibutton.setFocusable(false); //-hm
+                Ibutton.setOpaque(true); 
             }
-            
-            JPanel searchPanel = new JPanel(new BorderLayout(8, 0));
+
+            JPanel searchPanel = new JPanel(new BorderLayout(10, 0));
+            searchPanel.setBackground(background);
+            searchPanel.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
             searchPanel.add(searchField, BorderLayout.CENTER);
             searchPanel.add(pinnedFilter, BorderLayout.EAST);
-            
-            header.add(heading, BorderLayout.CENTER);
-            header.add(clearButton, BorderLayout.EAST);
-            header.add(searchPanel, BorderLayout.SOUTH);
+
+            JPanel topBar = new JPanel(new BorderLayout(12, 0));
+            topBar.setBackground(background);
+            topBar.add(heading, BorderLayout.CENTER);
+            topBar.add(clearButton, BorderLayout.EAST);
+
+            header.add(topBar);
+            header.add(searchPanel);
 
             Clipboard.loadHistory();
 
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
-            history.setBackground(new Color(30, 30, 30));
+            history.setBackground(background);
             history.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift DELETE"), "clearHistory");
             history.getActionMap().put("clearHistory", new AbstractAction() {
                 @Override
@@ -147,7 +171,8 @@ public class Main {
             });
 
             empty = new JLabel("No clpboard item yet - copy something!");
-            empty.setForeground(new Color(150, 150, 150));
+            empty.setForeground(muted);
+            empty.setFont(new Font("SansSerif", Font.PLAIN, 14));
             empty.setAlignmentX(Component.CENTER_ALIGNMENT);
 
             history.add(Box.createVerticalGlue());
@@ -170,9 +195,11 @@ public class Main {
 
             JScrollPane scrollPane = new JScrollPane(history);
             scrollPane.setBorder(BorderFactory.createEmptyBorder());
-            scrollPane.setBackground(new Color(30, 30, 30));
-            scrollPane.getViewport().setBackground(new Color(30, 30, 30));
-            scrollPane.getVerticalScrollBar().setBackground(new Color(37, 37, 38));
+            scrollPane.setBackground(background);
+            scrollPane.getViewport().setBackground(background);
+            scrollPane.getVerticalScrollBar().setBackground(panel);
+            scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(8, 0));
+            scrollPane.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 8));
 
             mainPanel.add(header, BorderLayout.NORTH);
             mainPanel.add(scrollPane, BorderLayout.CENTER);
@@ -210,8 +237,9 @@ public class Main {
             );
 
             if (items.isEmpty()) {
-                empty.setText(searchField.getText().trim().isEmpty() ? "No Clipboard item yet" : "No matching clipboard items"); 
+                empty.setText(searchField.getText().trim().isEmpty() ? "No clipboard items yet — copy something!" : "No matching clipboard items"); 
                 empty.setAlignmentX(Component.CENTER_ALIGNMENT);
+                empty.setFont(new Font("SansSerif", Font.PLAIN, 14));
                 history.add(Box.createVerticalGlue());
                 history.add(empty);
                 history.add(Box.createVerticalGlue());
@@ -223,27 +251,29 @@ public class Main {
                 for (String item : items ) {
                     boolean itemPinned = Clipboard.isPinned(item);
                     if (previousPinned == null || previousPinned != itemPinned) {
-                        JLabel section = new JLabel(itemPinned ? "Pinned" : "History");
-                        
-                        section.setFont(new Font("SansSerif", Font.BOLD, 15));
+                        JLabel section = new JLabel(itemPinned ? "PINNED" : "HISTORY");
+
+                        section.setFont(new Font("SansSerif", Font.BOLD, 11));
                         // section.setForeground(Color.GRAY);
                         section.setForeground(new Color(150, 150, 150));
-                        section.setBorder(BorderFactory.createEmptyBorder(12, 0, 8, 0));
+                        section.setBorder(BorderFactory.createEmptyBorder(15, 2, 9, 0));
                         section.setAlignmentX(Component.LEFT_ALIGNMENT);
 
                         history.add(section);
                         // previousPinned = item;
                         previousPinned = itemPinned;
                     }
+
                     JTextArea text = new JTextArea(item);
                     text.setLineWrap(true);
                     text.setWrapStyleWord(true);
                     text.setEditable(false);
-                    text.setFont(new Font("SansSerif", Font.PLAIN, 14));
-                    text.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-                    text.setBackground(new Color(55, 55, 55));
+                    text.setFont(new Font("SansSerif", Font.PLAIN, 13));
+                    text.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
+                    text.setBackground(new Color(37, 37, 38));
                     text.setForeground(new Color(220, 220, 220));
                     text.setCaretColor(new Color(220, 220, 220));
+                    text.setRows(3);
 
                     text.addMouseListener(new java.awt.event.MouseAdapter() {
                         @Override
@@ -293,31 +323,38 @@ public class Main {
                     for (JButton button : new JButton[]{pinButton, copyButton, deleteButton}) {
                         button.setBackground(buttonBG);
                         button.setForeground(buttonFG);
-                        button.setBorder(BorderFactory.createLineBorder(buttonBorder));
+                        button.setBorder(BorderFactory.createCompoundBorder(
+                            BorderFactory.createLineBorder(buttonBorder),
+                            BorderFactory.createEmptyBorder(5, 10, 5, 10)
+                        ));
+                        button.setFont(new Font("SansSerif", Font.PLAIN, 12));
                         button.setFocusable(false);
                         button.setOpaque(true);
                     }
 
-                    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+                    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
                     actions.setBackground(new Color(37, 37, 38));
                     actions.add(pinButton);
                     actions.add(copyButton);
                     actions.add(deleteButton);
 
-                    JPanel entry = new JPanel(new BorderLayout(12, 0));
-                    entry.setBackground(new Color(37, 37, 38));
-                    entry.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)), BorderFactory.createEmptyBorder(8, 8, 8, 8)));
-
-                    JPanel content = new JPanel(new BorderLayout(0, 5));
-                    JLabel time = new JLabel(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
-                    
-                    time.setForeground(new Color(150, 150, 150));
-                    time.setFont(new Font("SansSerif",  Font.PLAIN, 11));
-
+                    JPanel content = new JPanel(new BorderLayout(0, 7));
                     content.setBackground(new Color(37, 37, 38));
+                    JLabel time = new JLabel(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
+
+                    time.setForeground(new Color(150, 150, 150));
+                    time.setFont(new Font("SansSerif", Font.PLAIN, 11));
+
                     content.add(text, BorderLayout.CENTER);
                     content.add(time, BorderLayout.SOUTH);
-                    
+
+                    JPanel entry = new JPanel(new BorderLayout(14, 0));
+                    entry.setBackground(new Color(37, 37, 38));
+                    entry.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(65, 65, 65)),
+                        BorderFactory.createEmptyBorder(12, 14, 12, 14)
+                    ));
+
                     entry.add(content, BorderLayout.CENTER);
                     // entry.add(text, BorderLayout.CENTER);
                     entry.add(actions, BorderLayout.EAST);
@@ -352,7 +389,11 @@ public class Main {
                     entry.setComponentPopupMenu(menu);
                     text.setComponentPopupMenu(menu);
 
+                    entry.setAlignmentX(Component.LEFT_ALIGNMENT);
+                    entry.setMaximumSize(new Dimension(Integer.MAX_VALUE, 145));
+
                     history.add(entry);
+                    history.add(Box.createVerticalStrut(8));
                 }
             }
 
@@ -372,24 +413,31 @@ public class Main {
             return "Just now";
         }
         if (sec < 3600) {
-            return (sec / 60) + "minutes ago";
+            return (sec / 60) + " minutes ago";
         }
         if (sec < 86400) {
-            return (sec / 3600) + "hours ago";
+            return (sec / 3600) + " hours ago";
         }
 
-        return (sec / 86400) + "days ago";
+        return (sec / 86400) + " days ago";
     }
 
     public static void updateTS() {
         for (Component component : history.getComponents()) {
             if (component instanceof JPanel entry) {
-                JPanel content = (JPanel) entry.getComponent(0);
-                JLabel time = (JLabel) content.getComponent(1);
-                JTextArea text = (JTextArea) content.getComponent(0);
-                String item = text.getText();
+                if (entry.getLayout() instanceof BorderLayout) {
+                    Component contentComponent = ((BorderLayout) entry.getLayout()).getLayoutComponent(BorderLayout.CENTER);
 
-                time.setText(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
+                    if (contentComponent instanceof JPanel content) {
+                        Component textComponent = ((BorderLayout) content.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+                        Component timeComponent = ((BorderLayout) content.getLayout()).getLayoutComponent(BorderLayout.SOUTH);
+
+                        if (textComponent instanceof JTextArea text && timeComponent instanceof JLabel time) {
+                            String item = text.getText();
+                            time.setText(RelativeTime(Clipboard.timestamp.getOrDefault(item, 0L)));
+                        }
+                    }
+                }
             }
         }
     }
