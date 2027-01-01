@@ -13,7 +13,7 @@ public class Main {
     private static JLabel empty;
     private static JTextField searchField;
     private static boolean showPinnedOnly = false;
-    private static volatile boolean monitoringEnabled = false;
+    private static volatile boolean monitoringEnabled = true;
     private static  boolean clearOnExit = false;
     private static final java.util.prefs.Preferences settings = java.util.prefs.Preferences.userNodeForPackage(Main.class);
 
@@ -223,6 +223,7 @@ public class Main {
             headerActions.setBackground(background);
             headerActions.add(settingsButton);
             headerActions.add(clearButton);
+            topBar.add(headerActions, BorderLayout.EAST);
             
             mainPanel.add(header, BorderLayout.NORTH);
             mainPanel.add(scrollPane, BorderLayout.CENTER);
@@ -267,7 +268,7 @@ public class Main {
         content.setBorder(BorderFactory.createEmptyBorder(22, 24, 22, 24));
 
         // JButton settingsButton = new JButton("\u2699");
-        JLabel heading = new JLabel("Settings \\u2699");
+        JLabel heading = new JLabel("\u2699 Settings");
         heading.setFont(new Font("SansSerif", Font.BOLD, 22));
         heading.setForeground(fg);
         
@@ -312,7 +313,7 @@ public class Main {
         JPanel limitPanel = new JPanel(new BorderLayout(10, 0));
         limitPanel.setBackground(bg);
         limitPanel.add(historyLabel, BorderLayout.CENTER);
-        limitPanel.add(historyLabel, BorderLayout.EAST);
+        limitPanel.add(historyLimit, BorderLayout.EAST);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         buttonPanel.setBackground(bg);
