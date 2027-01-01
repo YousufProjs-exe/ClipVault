@@ -9,7 +9,7 @@ import java.awt.datatransfer.Transferable;
 public class Clipboard {
 
     private static String lastText = "";
-    private static final int MAX_HISTORY = 100;
+    private static int maxHistory = java.util.prefs.Preferences.userNodeForPackage(Clipboard.class).getInt("maxHistory", 100);
     public static final java.util.Map<String, Long> timestamp = new java.util.HashMap<>();
     public static final java.util.Set<String> pinned = new java.util.HashSet<>();
     public static final Path HISTORY_FILE = Paths.get(System.getProperty("user.home"), ".clipvault", "history.txt");
@@ -43,7 +43,7 @@ public class Clipboard {
             history.add(0, current);
             timestamp.put(current, System.currentTimeMillis());
             
-            if (history.size() > MAX_HISTORY) {
+            if (history.size() > maxHistory) {
                 // history.remove(history.size() - 1);
                 String removed = history.remove(history.size() - 1);
                 timestamp.remove(removed);
@@ -114,7 +114,7 @@ public class Clipboard {
 
                 int size = in.readInt();
 
-                if (size < 0 || size > MAX_HISTORY) {
+                if (size < 0 || size > 1000) {
                     throw new IOException("Invalid clipboard history size");
                 }
 
@@ -140,7 +140,7 @@ public class Clipboard {
                 if (in.available() > 0) {
                     int pinCount = in.readInt();
 
-                    if (pinCount < 0 || pinCount > MAX_HISTORY) {
+                    if (pinCount < 0 || pinCount > maxHistory) {
                         throw new IOException("Invalid pinned item count");
                     }
 
@@ -215,6 +215,29 @@ public class Clipboard {
 
         saveHistory();
         return true;
+    }
+
+    public static int getMaxHistory() {
+        return maxHistory;
+    }
+
+    public static void setMaxHistory(int limit) {
+        if (limit < 10 || limit > 1000) {
+            return;
+        }
+
+        synchronized (history) {
+            maxHistory = limit;
+
+            while (history.size() > maxHistory) {
+                String removed = history.remove(history.size() - 1);
+                timestamp.remove(removed);
+                pinned.remove(removed);
+            }
+        }
+
+        java.util.prefs.Preferences.userNodeForPackage(Clipboard.class).putInt("maxHistory", maxHistory);
+        saveHistory();
     }
 
     public static void clearHistory() {

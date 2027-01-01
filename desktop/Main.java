@@ -13,6 +13,9 @@ public class Main {
     private static JLabel empty;
     private static JTextField searchField;
     private static boolean showPinnedOnly = false;
+    private static volatile boolean monitoringEnabled = false;
+    private static  boolean clearOnExit = false;
+    private static final java.util.prefs.Preferences settings = java.util.prefs.Preferences.userNodeForPackage(Main.class);
 
     public static void main(String args[]) {
         SwingUtilities.invokeLater(() -> {
@@ -20,7 +23,17 @@ public class Main {
             frame.setSize(900, 600);
             frame.setMinimumSize(new Dimension(700, 450));
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosing(java.awt.event.WindowEvent e) {
+                    if (clearOnExit) {
+                        Clipboard.clearHistory();
+                    }
+                }
+            });
             frame.setLocationRelativeTo(null);
+
+            clearOnExit = settings.getBoolean("clearOnExit", false);
 
             Color background = new Color(30, 30, 30);
             Color panel = new Color(37, 37, 38);
@@ -46,12 +59,12 @@ public class Main {
             JPanel header = new JPanel();
             header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
             header.setBackground(background);
-
+            
             JPanel heading = new JPanel(new BorderLayout());
             heading.setBackground(background);
             heading.add(title, BorderLayout.NORTH);
             heading.add(description, BorderLayout.SOUTH);
-
+            
             searchField = new JTextField();
             searchField.setBackground(button);
             searchField.setForeground(foreground);
@@ -88,48 +101,52 @@ public class Main {
             });
             searchField.setPreferredSize(new Dimension(240, 38));
             searchField.setToolTipText("Search through Clipboard");
-
+            
             searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-
+                
                 @Override
                 public void insertUpdate(javax.swing.event.DocumentEvent e) {
                     refreshHistory();
                 }
-
+                
                 @Override
                 public void removeUpdate(javax.swing.event.DocumentEvent e) {
                     refreshHistory();
                 }
-
+                
                 @Override
                 public void changedUpdate(javax.swing.event.DocumentEvent e) {
                     refreshHistory();
                 }
             });
-
+            
             JButton clearButton = new JButton("Clear All");
             clearButton.setFocusable(false); //hm
-
+            
             clearButton.addActionListener(e -> { 
                 Clipboard.clearHistory();
                 // refreshHistory(); - doing in method itslef :saves time lol
             });
-
+            
+            JButton settingsButton = new JButton("\u2699");
+            settingsButton.setFocusable(false);
+            settingsButton.addActionListener(e -> openSettings(frame));
+            
             JButton pinnedFilter = new JButton("Pinned Only");
             pinnedFilter.setFocusable(false); //hm
-
+            
             pinnedFilter.addActionListener(e -> {
                 showPinnedOnly = !showPinnedOnly;
                 pinnedFilter.setText(showPinnedOnly ? "Show All" : "Pinned Only");
                 refreshHistory();
             });
-
+            
             // for both clr and pin (BUTTONS) 
             Color buttonBG = new Color(55, 55, 55);
             // Color buttonBG = new Color(65, 65, 65);
             Color foregroundColor = new Color(220, 220, 220);
             Color borderColor = new Color(65, 65, 65);
-            for (JButton Ibutton : new JButton[]{clearButton, pinnedFilter}) {
+            for (JButton Ibutton : new JButton[]{clearButton, settingsButton, pinnedFilter}) {
                 Ibutton.setBackground(buttonBG);
                 Ibutton.setForeground(foregroundColor);
                 Ibutton.setBorder(BorderFactory.createCompoundBorder(
@@ -140,23 +157,23 @@ public class Main {
                 Ibutton.setFocusable(false); //-hm
                 Ibutton.setOpaque(true); 
             }
-
+            
             JPanel searchPanel = new JPanel(new BorderLayout(10, 0));
             searchPanel.setBackground(background);
             searchPanel.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
             searchPanel.add(searchField, BorderLayout.CENTER);
             searchPanel.add(pinnedFilter, BorderLayout.EAST);
-
+            
             JPanel topBar = new JPanel(new BorderLayout(12, 0));
             topBar.setBackground(background);
             topBar.add(heading, BorderLayout.CENTER);
-            topBar.add(clearButton, BorderLayout.EAST);
-
+            // topBar.add(clearButton, BorderLayout.EAST);
+            
             header.add(topBar);
             header.add(searchPanel);
-
+            
             Clipboard.loadHistory();
-
+            
             history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
             history.setBackground(background);
             history.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift DELETE"), "clearHistory");
@@ -164,36 +181,36 @@ public class Main {
                 @Override
                 public void actionPerformed(java.awt.event.ActionEvent e) {
                     int choice = JOptionPane.showConfirmDialog(frame, "Clear all clipboard history?", "Confirm Clear", JOptionPane.YES_NO_OPTION);
-
+                    
                     if (choice == JOptionPane.YES_OPTION) {
                         Clipboard.clearHistory();
                     }
                 }
             });
-
+            
             empty = new JLabel("No clpboard item yet - copy something!");
             empty.setForeground(muted);
             empty.setFont(new Font("SansSerif", Font.PLAIN, 14));
             empty.setAlignmentX(Component.CENTER_ALIGNMENT);
-
+            
             history.add(Box.createVerticalGlue());
             history.add(empty);
             history.add(Box.createVerticalGlue());
-
+            
             // history = new JPanel();
             // history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
-
+            
             // JPanel history = new JPanel();
             // history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
-
+            
             // JPanel empty = new JPanel();
             // empty.setForeground(Color.GRAY);
             // empty.setAlignmentX(JPanel.CENTER_ALIGNMENT);
-
+            
             // history.add(Box.createVerticalGlue());
             // history.add(empty);
             // history.add(Box.createVerticalGlue());
-
+            
             JScrollPane scrollPane = new JScrollPane(history);
             scrollPane.setBorder(BorderFactory.createEmptyBorder());
             scrollPane.setBackground(background);
@@ -201,19 +218,26 @@ public class Main {
             scrollPane.getVerticalScrollBar().setBackground(panel);
             scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(8, 0));
             scrollPane.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 8));
-
+            
+            JPanel headerActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+            headerActions.setBackground(background);
+            headerActions.add(settingsButton);
+            headerActions.add(clearButton);
+            
             mainPanel.add(header, BorderLayout.NORTH);
             mainPanel.add(scrollPane, BorderLayout.CENTER);
-
+            
             frame.add(mainPanel);
             frame.setVisible(true);
             new javax.swing.Timer(60000, e -> updateTS()).start();
             refreshHistory();
-
+            
             new Thread(() -> {
                 while (true) {
-                    Clipboard.checkClipboard();
-
+                    if (monitoringEnabled) {
+                        Clipboard.checkClipboard();
+                    }
+                    
                     try {
                         Thread.sleep(500);
                     }
@@ -221,10 +245,95 @@ public class Main {
                         break;
                     }
                 }
-            }).start();
+            }, "ClipVault-Monitor").start();
         });
     }
 
+    private static void openSettings(JFrame frame) {
+        Color bg = new Color(30, 30, 30);
+        Color panel = new Color(37, 37, 38);
+        Color fg = new Color(220, 220, 220);
+        Color muted = new Color(150, 150, 150);
+
+        JDialog dialog = new JDialog(frame, "Settings", true);
+        dialog.setSize(420, 320);
+        dialog.setLocationRelativeTo(frame);
+        dialog.setResizable(false);
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(bg);
+        content.setForeground(fg);
+        content.setBorder(BorderFactory.createEmptyBorder(22, 24, 22, 24));
+
+        // JButton settingsButton = new JButton("\u2699");
+        JLabel heading = new JLabel("Settings \\u2699");
+        heading.setFont(new Font("SansSerif", Font.BOLD, 22));
+        heading.setForeground(fg);
+        
+        JLabel description = new JLabel("Manage how you want ClipVault - your clipboard");
+        description.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        description.setForeground(muted);
+
+        JLabel historyLabel = new JLabel("Maximum history items");
+        historyLabel.setForeground(fg);
+        historyLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
+
+        JSpinner historyLimit = new JSpinner(new SpinnerNumberModel(Clipboard.getMaxHistory(), 10, 1000, 10));
+
+        JCheckBox monitoring = new JCheckBox("Enable Clipboard monitoring");
+        monitoring.setSelected(monitoringEnabled);
+        monitoring.setBackground(bg);
+        monitoring.setForeground(fg);
+        monitoring.setFocusable(false);
+
+        JCheckBox clearExit = new JCheckBox("Clear history when Clipvault exits");
+        clearExit.setSelected(clearOnExit);
+        clearExit.setBackground(bg);
+        clearExit.setForeground(fg);
+        clearExit.setFocusable(false);
+
+        JButton saveButton = new JButton("Save");
+        saveButton.setBackground(bg);
+        saveButton.setForeground(fg);
+        saveButton.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)), BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+        saveButton.setFocusable(false);
+        saveButton.addActionListener(e -> {
+            Clipboard.setMaxHistory((Integer) historyLimit.getValue());
+            monitoringEnabled = monitoring.isSelected();
+            clearOnExit = clearExit.isSelected();
+            
+            settings.putBoolean("clearOnExit", clearOnExit);
+
+            dialog.dispose();
+            refreshHistory();
+        });
+
+        JPanel limitPanel = new JPanel(new BorderLayout(10, 0));
+        limitPanel.setBackground(bg);
+        limitPanel.add(historyLabel, BorderLayout.CENTER);
+        limitPanel.add(historyLabel, BorderLayout.EAST);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        buttonPanel.setBackground(bg);
+        buttonPanel.add(saveButton);
+
+        content.add(heading);
+        content.add(Box.createVerticalStrut(5));
+        content.add(description);
+        content.add(Box.createVerticalStrut(25));
+        content.add(limitPanel);
+        content.add(Box.createVerticalStrut(18));
+        content.add(monitoring);
+        content.add(Box.createVerticalStrut(10));
+        content.add(clearExit);
+        content.add(Box.createVerticalGlue());
+        content.add(buttonPanel);
+
+        dialog.setContentPane(content);
+        dialog.setVisible(true);
+    }
+    
     public static void refreshHistory() { 
         SwingUtilities.invokeLater(() -> {
             history.removeAll();
