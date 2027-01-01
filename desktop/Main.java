@@ -42,6 +42,11 @@ public class Main {
             heading.add(description, BorderLayout.SOUTH);
 
             searchField = new JTextField();
+            searchField.setBackground(new Color(55, 55, 55));
+            searchField.setForeground(new Color(220, 220, 220));
+            searchField.setCaretColor(new Color(220, 220, 220));
+            searchField.setSelectionColor(new Color(65, 65, 65));
+            searchField.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
             searchField.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearSearch");
             searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control F"), "focusSearch");
             searchField.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift P"), "togglePinned");
@@ -88,7 +93,7 @@ public class Main {
             });
 
             JButton clearButton = new JButton("Clear ALL");
-            clearButton.setFocusable(false);
+            clearButton.setFocusable(false); //hm
 
             clearButton.addActionListener(e -> { 
                 Clipboard.clearHistory();
@@ -96,13 +101,26 @@ public class Main {
             });
             
             JButton pinnedFilter = new JButton("Show Pinned");
-            pinnedFilter.setFocusable(false);
+            pinnedFilter.setFocusable(false); //hm
             
             pinnedFilter.addActionListener(e -> {
                 showPinnedOnly = !showPinnedOnly;
                 pinnedFilter.setText(showPinnedOnly ? "Show All" : "Pinned Only");
                 refreshHistory();
             });
+
+            // for both clr and pin (BUTTONS) 
+            Color buttonBG = new Color(55, 55, 55);
+            // Color buttonBG = new Color(65, 65, 65);
+            Color foreground = new Color(220, 220, 220);
+            Color border = new Color(65, 65, 65);
+            for (JButton button : new JButton[]{clearButton, pinnedFilter}) {
+                button.setBackground(buttonBG);
+                button.setForeground(foreground);
+                button.setBorder(BorderFactory.createLineBorder(border));
+                button.setFocusable(false); //-hm
+                button.setOpaque(true); 
+            }
             
             JPanel searchPanel = new JPanel(new BorderLayout(8, 0));
             searchPanel.add(searchField, BorderLayout.CENTER);
